@@ -15,6 +15,18 @@ subsets:
     ports:
       - port: 443
         protocol: TCP
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: homeassistant-external
+  namespace: traefik
+subsets:
+  - addresses:
+      - ip: 10.0.0.103
+    ports:
+      - port: 8123
+        protocol: TCP
 EOF
 
-echo "✔ truenas-external Endpoints created in traefik namespace"
+echo "✔ truenas-external and homeassistant-external Endpoints created in traefik namespace"

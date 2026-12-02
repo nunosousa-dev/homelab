@@ -16,24 +16,29 @@ Infrastructure components managed by ArgoCD via the [App of Apps pattern](_apps.
 | reflector | Secret/ConfigMap mirroring across namespaces |
 | traefik | Ingress/Gateway API proxy |
 
-## External Services (TrueNAS)
+## External Services
 
-TrueNAS runs as an external VM at `10.0.0.3` and is exposed via Traefik at `data.local.nunosousa.dev`.
+Some services run outside the cluster and are exposed through Traefik with the wildcard certificate:
+
+| Service | Address | Hostname |
+|---|---|---|
+| TrueNAS | `10.0.0.3:443` | `data.local.nunosousa.dev` |
+| Home Assistant | `10.0.0.103:8123` | `home.local.nunosousa.dev` |
 
 Traffic flow:
 ```
 Client → Cloudflare (*.local.nunosousa.dev)
        → 10.0.0.30 (k8s LoadBalancer / Traefik)
-       → IngressRoute (Host match)
-       → 10.0.0.3:443 (TrueNAS UI)
+       → IngressRoute / HTTPRoute (Host match)
+       → external host
 ```
 
-Since TrueNAS is outside the cluster, a selector-less `Service` is used with a manually-created `Endpoints` resource. ArgoCD excludes `Endpoints` by default, so this resource must be applied manually after cluster bootstrap:
+Each external service uses a selector-less `Service` with a manually-created `Endpoints` resource. ArgoCD excludes `Endpoints` by default, so these resources must be applied manually after cluster bootstrap:
 
 ```bash
-./kubernetes/bootstrap/traefik/templates/apply-truenas-endpoints.sh
+./kubernetes/bootstrap/traefik/apply-external-endpoints.sh
 ```
 
 ### Why manual?
 
-ArgoCD excludes `Endpoints` and `EndpointSlice` to avoid noise from Kubernetes constantly updating them as pods scale. Overriding this exclusion works but adds unnecessary reconciliation churn. For a single static endpoint, a manual apply on bootstrap is the simplest trade-off.
+ArgoCD excludes `Endpoints` and `EndpointSlice` to avoid noise from Kubernetes constantly updating them as pods scale. Overriding this exclusion works but adds unnecessary reconciliation churn. For a few static endpoints, a manual apply on bootstrap is the simplest trade-off.
