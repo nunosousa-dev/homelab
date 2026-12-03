@@ -25,7 +25,7 @@ subsets:
   - addresses:
       - ip: 10.0.0.103
     ports:
-      - port: 8123
+      - port: 80
         protocol: TCP
 EOF
 

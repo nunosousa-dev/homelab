@@ -23,7 +23,7 @@ Some services run outside the cluster and are exposed through Traefik with the w
 | Service | Address | Hostname |
 |---|---|---|
 | TrueNAS | `10.0.0.3:443` | `data.local.nunosousa.dev` |
-| Home Assistant | `10.0.0.103:8123` | `home.local.nunosousa.dev` |
+| Home Assistant | `10.0.0.103:80` | `home.local.nunosousa.dev` |
 
 Traffic flow:
 ```
